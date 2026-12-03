@@ -2,6 +2,8 @@
 
 The starting point for a new project: the same checks, hooks and working rules every time. Click **Use this template** on GitHub, then follow the steps below.
 
+Why it exists: checks like strict types, secret scanning and rules tied to tests are cheap to have from the first commit and expensive to add later, so every project starts with them already in place.
+
 ## What you get
 - Python 3.12 with `uv`, `ruff` (lint and format), `mypy --strict` and `pytest`.
 - Pre-commit hooks: lint and format, type checks, `gitleaks`, and blocks on `.env` files, anything in `private/`, and pushes to `main`.
@@ -19,5 +21,16 @@ The starting point for a new project: the same checks, hooks and working rules e
 5. Fill in the goal, stack and layout in `CLAUDE.md`, and record the stack in `docs/adr/0001-stack.md` from the template.
 6. Open the first pull request. CI must be green before anything merges.
 
+## Run the checks locally
+The same steps as the `python` job in CI (the `database` and `secrets` jobs are separate):
+
+```bash
+uv run ruff check . && uv run ruff format --check . && uv run mypy \
+  && uv run python scripts/check_rules.py && uv run python scripts/check_architecture.py \
+  && uv run pytest -q
+```
+
+With a database, `supabase db start` then `supabase test db` runs the migrations on a fresh database and the tests in `supabase/tests/`, as CI does.
+
 ## Keeping it current
-This is a snapshot of the setup used in Pantheon. Improvements are copied across by pull request; projects already created from it keep their own copy.
+Projects created from the template keep their own copy. Improvements reach the template by pull request, with the same checks.
